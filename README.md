@@ -1,6 +1,6 @@
 # Samuelson-G Universal Planetary Exploration Architecture (SG-UPEA)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Samuelson777/sg-upea-universal-planetary-architecture/blob/main/LICENSE)
 [![Status: Research Preprint](https://img.shields.io/badge/Status-Research%20Preprint-success.svg)](#citation--academic-declarations)
 [![Interactive Web App](https://img.shields.io/badge/Interactive%20Explorer-HTML5%20%2F%20Chart.js-orange.svg)](#interactive-web-application-indexhtml)
 [![Author](https://img.shields.io/badge/Author-SAMUELSON%20G-1D5B79.svg)](#author--contributions)
