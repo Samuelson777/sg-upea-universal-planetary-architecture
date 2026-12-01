@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samuelson-G Universal Planetary Exploration Architecture (SG-UPEA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Alabaster & Aerospace Slate -->
+    <!-- Application Structure Plan: The SPA is architected as a mission-phase and subsystem-driven Interactive Multi-Physics Engineering Explorer rather than a linear static manuscript. Top-level sticky navigation and a global Planetary Regime Selector allow users to filter mission parameters across five planetary environments (Airless Bodies, Mars, Titan, Venus, Neptune/Jupiter) and observe real-time adaptations across spacecraft, EDL, human physiology, and spacesuit layers. Five thematic interactive modules follow: (1) Deep-Space Transit & HTS Active Radiation Shielding with a live IMF trade-study slider, (2) Universal Adaptive EDL & MHD Flow Control featuring an interactive HTML5 Canvas plasma-shock and tensegrity-landing simulator, (3) Quantum-Inertial & Plasma-Penetrating Navigation, (4) Human High-G Physiology & Perfluorocarbon Total Liquid Ventilation comparing microgravity recovery and G-tolerance ceilings, and (5) the 3-Layer UPEMS Spacesuit with a live 27-segment hydrostatic pressure calculator. A final synthesis section provides a searchable Master Verification Matrix, Declarations, Keywords, and References. This structure prioritizes active exploration, quantitative intuition, and cross-domain synthesis over passive reading. -->
+    <!-- Visualization & Content Choices: (1) HTS Shielding Scaling -> Goal: Compare active magnetic vs passive mass shielding -> Viz: Dual-axis Chart.js line/bar chart -> Interaction: Real-time IMF slider (0-35 T*m) updating dose, IMLEO mass, and launch savings -> Justification: Clearly demonstrates the 76.5% launch reduction at 21.89 T*m -> Library: Chart.js Canvas. (2) MHD Aerocapture & Tensegrity Landing -> Goal: Illustrate hypersonic bow-shock expansion and 15 m/s impact compliance -> Viz: Custom interactive HTML5 Canvas physics schematic + Chart.js grouped heat-flux comparison bar chart -> Interaction: Toggle MHD On/Off and switch Entry vs Landing modes -> Justification: Visualizes Lorentz shock standoff and convective heat reduction (85% Mars, 38.3% Neptune) without SVG -> Library: HTML5 Canvas & Chart.js. (3) Microgravity Recovery & High-G Ceilings -> Goal: Show physiological recovery bottlenecks and TLV acceleration breakthroughs -> Viz: Two Chart.js bar charts (horizontal recovery ranges & vertical G-limit thresholds) -> Interaction: Hover tooltips and liquid-weaning stage selector -> Justification: Explains why water immersion + PFC TLV is mandatory beyond 24 G -> Library: Chart.js Canvas. (4) UPEMS 27-Segment Anti-G Profile -> Goal: Demonstrate hydrostatic counterpressure matching across planetary gravities -> Viz: Multi-line Chart.js gradient plot + interactive gravity/sector calculator -> Interaction: Gravity slider (0.16 G to 9.0 G) and anatomical sector selector -> Justification: Translates Ps = Pr + Sg*V*G into intuitive physiological feedback -> Library: Chart.js Canvas. (5) Master Matrix & Governance -> Goal: Organize specs, declarations, and references -> Viz: Filterable HTML table and tabbed drawers -> Interaction: Search and domain filter buttons -> Library: Vanilla JS + Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E242B;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 290px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 330px;
+            }
+        }
+        .sim-canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 280px;
+            max-height: 340px;
+        }
+        @media (min-width: 768px) {
+            .sim-canvas-container {
+                height: 320px;
+            }
+        }
+        input[type="range"] {
+            accent-color: #1D5B79;
+        }
+        .math-pill {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#1D5B79] selection:text-white">
+
+    <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E5DFD6]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#1D5B79] text-white font-bold text-sm">SG</span>
+                    <div>
+                        <span class="font-bold text-sm sm:text-base tracking-tight text-[#1E242B]">SG-UPEA</span>
+                        <span class="hidden md:inline text-xs text-[#57606A] ml-2">Samuelson-G Universal Planetary Exploration Architecture</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1 text-xs sm:text-sm font-medium">
+                    <a href="#regimes" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">Regimes</a>
+                    <a href="#transit" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">Transit &amp; HTS</a>
+                    <a href="#edl" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">MHD &amp; Tensegrity</a>
+                    <a href="#navigation" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">Quantum Nav</a>
+                    <a href="#physiology" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">High-G &amp; TLV</a>
+                    <a href="#upems" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">UPEMS Suit</a>
+                    <a href="#synthesis" class="px-2.5 py-1.5 rounded-md text-[#57606A] hover:text-[#1E242B] hover:bg-[#F3EFEA] whitespace-nowrap transition">Matrix &amp; Docs</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="border-b border-[#E5DFD6] bg-gradient-to-b from-[#F3EFEA] to-[#FAF8F5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#1D5B79]/10 text-[#1D5B79] border border-[#1D5B79]/20">MULTI-PHYSICS SYSTEMS ARCHITECTURE</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#57606A] border border-[#E5DFD6]">AUTHOR: SAMUELSON G</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white text-[#57606A] border border-[#E5DFD6]">OMNI-PLANETARY SPACECRAFT, HUMAN &amp; EVA SUIT</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1E242B] max-w-5xl leading-tight mb-4">
+                The Samuelson-G Universal Planetary Exploration Architecture
+            </h1>
+            <p class="text-sm sm:text-base text-[#57606A] max-w-4xl leading-relaxed mb-8">
+                A unified multi-physics engineering framework dismantling single-destination spacecraft and spacesuit specialization. By replacing passive structural mass with active high-temperature superconducting magnetic shields, magnetohydrodynamic (MHD) bow-shock expansion, compliant icosahedral tensegrity structures, quantum-inertial navigation, density-matched perfluorocarbon (PFC) liquid ventilation, and shape-memory mechanical counterpressure suits, a single integrated architecture can traverse deep space, survive extreme aerocapture, and support human surface operations across every planetary regime.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6] shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#57606A]">IMLEO Launch Reduction</span>
+                        <span class="text-base text-[#1D5B79]">&#9883;</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-[#1D5B79]">76.5%</div>
+                    <p class="text-xs text-[#57606A] mt-1">2.0 heavy-lift launches via 21.89 T&middot;m HTS magnetic shield vs. 8.5 passive launches</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6] shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#57606A]">Peak Heat Flux Drop</span>
+                        <span class="text-base text-[#C86D51]">&#9672;</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-[#C86D51]">Up to 85%</div>
+                    <p class="text-xs text-[#57606A] mt-1">MHD Lorentz bow-shock standoff expansion + DL-HEEET TPS (&gt;3500 W/cm&sup2;)</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6] shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#57606A]">Legless Impact Tolerance</span>
+                        <span class="text-base text-[#4A7C59]">&#9651;</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-[#4A7C59]">15 m/s</div>
+                    <p class="text-xs text-[#57606A] mt-1">6-strut, 24-cable tensegrity EDLL lattice with 90% stowed volume reduction</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6] shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#57606A]">Human G-Envelope</span>
+                        <span class="text-base text-[#1D5B79]">&#9829;</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-[#1E242B]">&gt;24&ndash;100+ G</div>
+                    <p class="text-xs text-[#57606A] mt-1">Fluid immersion + pumped PFC Total Liquid Ventilation + 27-toroid anti-G suit</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <section id="regimes" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">01 &middot; Omni-Environment Adaptation Matrix</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Planetary Environmental Regimes &amp; Subsystem Reconfiguration</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Conventional planetary spacecraft fail outside narrow boundary conditions because atmospheric density, gravity wells, thermal loads, and surface chemistry vary by orders of magnitude across the cosmos. Select any planetary regime below to inspect its entry velocity, physical and physiological bottlenecks, and how the SG-UPEA spacecraft, lander, human life-support pod, and EVA suit dynamically reconfigure for that environment.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6" id="regime-buttons">
+                <button data-regime="all" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1D5B79] text-white shadow-sm transition">All 5 Planetary Regimes</button>
+                <button data-regime="airless" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition">Airless &amp; Microgravity</button>
+                <button data-regime="mars" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition">Mars (Tenuous CO&#8322;)</button>
+                <button data-regime="titan" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition">Titan (Cryo Haze)</button>
+                <button data-regime="venus" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition">Venus (Supercritical CO&#8322;)</button>
+                <button data-regime="giants" class="regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition">Neptune &amp; Jupiter (Hyperbolic)</button>
+            </div>
+
+            <div id="regime-detail-card" class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                <div id="regime-dynamic-content"></div>
+            </div>
+        </section>
+
+        <section id="transit" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">02 &middot; Deep-Space Transit &amp; Radiation Physics</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Direct Fusion Drive (DFD) &amp; Active HTS Magnetic Shielding</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Interplanetary and outer-system transit exposes crew and electronics to relativistic Galactic Cosmic Radiation (GCR) and Solar Proton Events (SPEs). Passive mass shielding generates secondary neutron showers and demands prohibitive heavy-lift launch mass. Powered by an aneutronic Direct Fusion Drive (I<sub>sp</sub> &ge; 2&times;10<sup>4</sup> s, 10 N/MW), the SG-UPEA deploys a six-coil High-Temperature Superconducting (HTS) toroidal solenoid (1 T, 8 m diameter) with an internal flux-canceling coil. Use the interactive simulator below to explore how Integrated Magnetic Field (IMF) strength governs radiation dose and launch mass.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base text-[#1E242B]">HTS Magnetic Shielding Trade Simulator</h3>
+                        <button id="snap-alara-btn" class="px-3 py-1 rounded-md text-xs font-semibold bg-[#1D5B79]/10 text-[#1D5B79] hover:bg-[#1D5B79]/20 transition">Snap to ALARA (21.89 T&middot;m)</button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-[#57606A]">Integrated Magnetic Field (IMF)</span>
+                            <span class="text-[#1D5B79] math-pill" id="imf-readout">21.89 T&middot;m</span>
+                        </div>
+                        <input type="range" id="imf-slider" min="0" max="35" step="0.01" value="21.89" class="w-full cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-[#57606A] mt-1">
+                            <span>0 T&middot;m (Unshielded)</span>
+                            <span>21.89 T&middot;m (Optimal)</span>
+                            <span>35 T&middot;m</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] font-semibold text-[#57606A]">400-Day Total Body Dose</div>
+                            <div class="text-xl font-extrabold text-[#1E242B] mt-0.5" id="bd-total-val">31.4 cSv</div>
+                            <div class="text-[11px] text-[#57606A]" id="bd-mag-val">Magnetic-only: 14.3 cSv</div>
+                        </div>
+                        <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] font-semibold text-[#57606A]">Total IMLEO Mass</div>
+                            <div class="text-xl font-extrabold text-[#1D5B79] mt-0.5" id="imleo-mass-val">77.67 t</div>
+                            <div class="text-[11px] text-[#57606A]">M = 3(IMF) + 12</div>
+                        </div>
+                        <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] font-semibold text-[#57606A]">Active HTS Launches</div>
+                            <div class="text-xl font-extrabold text-[#4A7C59] mt-0.5" id="active-launches-val">2.0 Launches</div>
+                            <div class="text-[11px] text-[#57606A]">1.0 Shield + 1.0 Habitat</div>
+                        </div>
+                        <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] font-semibold text-[#57606A]">vs. Passive Shielding (8.5)</div>
+                            <div class="text-xl font-extrabold text-[#C86D51] mt-0.5" id="launch-savings-val">-76.5% Mass</div>
+                            <div class="text-[11px] text-[#57606A]">Saves 6.5 heavy launches</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#F3EFEA] rounded-xl p-4 text-xs text-[#1E242B] space-y-1.5">
+                        <div class="font-bold">Governing Lorentz &amp; Transport Equations</div>
+                        <div class="math-pill text-[11px] text-[#57606A]">F = q(V &times; B) &nbsp;|&nbsp; BD_mag = -0.64167(IMF) + 28.33</div>
+                        <p class="text-[#57606A] leading-relaxed">
+                            When landed on low-atmosphere bodies like Mars, the same 6-coil HTS array remains energized to deflect &gt;50% of incoming surface GCR flux, operating as an artificial planetary mini-magnetosphere.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold text-base text-[#1E242B]">Active HTS Radiation Dose &amp; Launch Mass Scaling</h3>
+                            <p class="text-xs text-[#57606A]">FLUKA / HZETRN / GEANT4 empirical trade curve across Integrated Magnetic Field (T&middot;m)</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="htsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="edl" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">03 &middot; Universal Entry, Descent, Landing &amp; Locomotion (EDLL)</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">MHD Plasma Flow Control, DL-HEEET TPS &amp; Compliant Tensegrity Lander</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Hypersonic entry at 5 to 33 km/s generates bow-shock plasma temperatures up to 17,000 K. An embedded 0.5&ndash;1.0 T multipolar superconducting magnet induces azimuthal Hall currents (&beta; &gt; 1) that push the bow shock outward, slashing peak convective heating by up to 85% and carving a radio-transparent plasma window. For terminal descent, a corrugated variable-geometry cone transitions into a 6-strut, 24-cable icosahedral tensegrity lattice that absorbs 15 m/s impacts without legs and rolls across rugged terrain.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-bold text-base text-[#1E242B]">Interactive Multi-Physics EDLL Visualizer</h3>
+                            <p class="text-xs text-[#57606A]">Switch flight phases and toggle active MHD electromagnetic shock control</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button id="mode-entry-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D5B79] text-white transition">Hypersonic MHD Entry</button>
+                            <button id="mode-landing-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition">Tensegrity Touchdown</button>
+                            <button id="toggle-mhd-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4A7C59] text-white transition">MHD Field: ON (1.0 T)</button>
+                        </div>
+                    </div>
+
+                    <div class="sim-canvas-container rounded-xl overflow-hidden border border-[#E5DFD6] bg-[#161B22]">
+                        <canvas id="edlSimCanvas"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+                        <div class="bg-[#FAF8F5] rounded-lg p-2.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] text-[#57606A]">Bow-Shock Standoff</div>
+                            <div class="text-sm font-bold text-[#1D5B79]" id="sim-standoff-val">Expanded (+165%)</div>
+                        </div>
+                        <div class="bg-[#FAF8F5] rounded-lg p-2.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] text-[#57606A]">Mars Peak Convective Load</div>
+                            <div class="text-sm font-bold text-[#4A7C59]" id="sim-heat-val">0.40 MW (-85%)</div>
+                        </div>
+                        <div class="bg-[#FAF8F5] rounded-lg p-2.5 border border-[#E5DFD6]">
+                            <div class="text-[11px] text-[#57606A]">Plasma Radio Link</div>
+                            <div class="text-sm font-bold text-[#1E242B]" id="sim-comm-val">Clear Channel Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-base text-[#1E242B] mb-1">Convective Heat Flux Mitigation</h3>
+                        <p class="text-xs text-[#57606A] mb-3">Baseline Ballistic vs. Active MHD Flow Control (Mars MW &amp; Neptune W/cm&sup2;)</p>
+                        <div class="chart-container">
+                            <canvas id="mhdHeatChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-[#F3EFEA] rounded-xl p-3.5 text-xs text-[#57606A] leading-relaxed">
+                        <strong class="text-[#1E242B]">Graded TPS &amp; Supercritical Metallurgy:</strong> Forebody uses 3D-woven Dual-Layer HEEET (&gt;3500 W/cm&sup2;, surpassing PICA-D &lt;2500 and 3MDCP 2500&ndash;3500 W/cm&sup2;). External hull and joints use Rhenium-Tantalum (Re-Ta) nickel superalloy immune to 650 &deg;C, 20 MPa supercritical CO<sub>2</sub> flow corrosion.
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6]">
+                    <div class="text-xs font-bold uppercase text-[#1D5B79] mb-1">Corrugated Variable Aeroshell</div>
+                    <h4 class="font-bold text-sm text-[#1E242B] mb-2">Dynamic Ballistic Coefficient Control</h4>
+                    <p class="text-xs text-[#57606A] leading-relaxed">
+                        Radially corrugated compliant frustum flares outward in thin Martian air to maximize drag area and retracts in dense Venusian or Titan atmospheres, paired with a 4-phase predictor-corrector guidance law enforcing trim-wing (500&ndash;1200 Pa) and supersonic chute (360&ndash;760 Pa, Mach 1.5&ndash;2.1) corridors.
+                    </p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6]">
+                    <div class="text-xs font-bold uppercase text-[#4A7C59] mb-1">Icosahedral Tensegrity Structure</div>
+                    <h4 class="font-bold text-sm text-[#1E242B] mb-2">6 Compression Struts &amp; 24 Actuated Cables</h4>
+                    <p class="text-xs text-[#57606A] leading-relaxed">
+                        Eliminates bending moments by isolating 1.95 m struts (axial yield SF 32, Euler buckling SF 3.1) inside 24 Vectran/nylon cables (15% elastic stretch, 98.5 N tension at 1 m/s). Saves 1.5 metric tons and 90% stowed volume while absorbing 7.5&ndash;15 m/s impacts without airbags.
+                    </p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-[#E5DFD6]">
+                    <div class="text-xs font-bold uppercase text-[#C86D51] mb-1">Untethered Surface Mobility</div>
+                    <h4 class="font-bold text-sm text-[#1E242B] mb-2">CPG-Driven Punctuated Rolling</h4>
+                    <p class="text-xs text-[#57606A] leading-relaxed">
+                        Post-touchdown, Central Pattern Generators (CPGs) modulate cable rest lengths via 100 W brushless actuators to shift the center of mass outside the support polygon, enabling omnidirectional rolling over jagged Venusian Tessera rocks and 25&ndash;100 m glacial crevasses.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="navigation" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">04 &middot; Autonomous GPS-Denied Guidance</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Quantum Gravimetry, Relativistic Clocks &amp; Plasma-Penetrating TRN</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Landing autonomously on unmapped planetary bodies where Earth communication latency spans hours requires zero-infrastructure state estimation. The SG-UPEA transitions seamlessly from deep-space quantum-relativistic navigation to a distributionally robust terminal sensor suite engineered to survive &gt;50% visual outlier rates and hypersonic plasma sheaths.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#1D5B79]/10 text-[#1D5B79]">PHASE A: CRUISE &amp; ORBITAL APPROACH</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[#1E242B] mb-3">Quantum-Relativistic Deep-Space Suite</h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-[#57606A]">
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">Cold Atom Interferometry (CAI) Gravity Gradiometer</strong>
+                            Operates at a 0.01 E (E&ouml;tv&ouml;s) noise floor to map local planetary gravity anomalies autonomously, achieving closed-loop orbital position convergence below 100 m without Earth tracking.
+                        </li>
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">Dual Optical Atomic Clock Redshift Sensing</strong>
+                            Fractional frequency stability of 4.8&times;10<sup>-17</sup> at 1 s resolves sub-10<sup>-18</sup> gravitational redshift shifts to measure relativistic geopotential wells directly.
+                        </li>
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">X-Ray Pulsar &amp; Stellar Aberration Fixes</strong>
+                            Combines millisecond Crab pulsar timing with inter-star relativistic aberration angles for drift-free interstellar attitude and position estimation.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#C86D51]/10 text-[#C86D51]">PHASE B: ATMOSPHERIC &amp; TERMINAL EDL</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[#1E242B] mb-3">Distributionally Robust Multisensor Fusion</h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-[#57606A]">
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">3 UHF Electra Surface Beacons (Plasma Penetration)</strong>
+                            Pre-deployed sub-probes placed via the Fisher Information Criterion provide pseudorange (&rho;&#771;<sub>k</sub>) and Doppler range-rate observations through ionized shock layers.
+                        </li>
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">&gt;50% Outlier-Tolerant Vision &amp; Flash LiDAR TRN</strong>
+                            Fuses strapdown IMU propagation with Flash LiDAR, crater/horizon/terminator fitting, and shutterless multi-pulse CCD laser stacking to resolve scale ambiguity in dense haze.
+                        </li>
+                        <li class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <strong class="text-[#1E242B] block mb-0.5">Rad-Hard Post-Quantum Cryptographic (PQC) Avionics</strong>
+                            Protects flight-control buses and autonomous command execution against single-event upsets and quantum decryption threats in intense Jovian radiation belts.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="physiology" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">05 &middot; Human Acceleration &amp; Respiratory Physiology</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Overcoming Microgravity Deconditioning &amp; the 24 G Pulmonary Ceiling</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Prolonged transit (&gt;36 days) depletes plasma volume, muscular strength, and +G<sub>z</sub> acceleration tolerance—requiring 17 to 50 days post-landing just to recover orthostatic stability. While external water immersion elevates human G-tolerance to 24 G, higher accelerations crush air-filled lungs. Applying the "Biomechanical Egg Principle," the SG-UPEA immerses crew members in a 32&ndash;35 &deg;C fluid pod while circulating density-tuned oxygenated perfluorocarbon (PFC) liquid through the lungs, equalizing internal and external hydrostatic gradients (&nabla;P<sub>ext</sub> = &nabla;P<sub>int</sub> = &rho;<sub>eff</sub>a).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <h3 class="font-bold text-base text-[#1E242B] mb-1">Post-Microgravity Physiological Recovery Timelines</h3>
+                    <p class="text-xs text-[#57606A] mb-3">Minimum to maximum recovery days following &gt;36 days of -6&deg; head-down bed rest simulation</p>
+                    <div class="chart-container">
+                        <canvas id="recoveryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <h3 class="font-bold text-base text-[#1E242B] mb-1">Human Acceleration Tolerance Envelopes</h3>
+                    <p class="text-xs text-[#57606A] mb-3">Sustained G-load survival thresholds across life-support architectures</p>
+                    <div class="chart-container">
+                        <canvas id="gLimitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-bold text-base text-[#1E242B]">Perfluorocarbon (PFC) Liquid Ventilation &amp; Weaning Protocol</h3>
+                        <p class="text-xs text-[#57606A]">Clinical parameters (37 &deg;C, 1 atm) and engineering solutions to viscosity and density-mismatch bottlenecks</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                        <div class="font-bold text-[#1D5B79] mb-1">1. High Gas Solubility</div>
+                        <div class="text-lg font-extrabold text-[#1E242B] mb-1">33&ndash;66 mL O<sub>2</sub> / 100 mL</div>
+                        <p class="text-[#57606A]">Carries 140&ndash;166 mL CO<sub>2</sub>/100 mL, sustaining full metabolic respiration via physical gas dissolution without hemoglobin saturation limits.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                        <div class="font-bold text-[#C86D51] mb-1">2. Density-Matched Emulsion</div>
+                        <div class="text-lg font-extrabold text-[#1E242B] mb-1">1.05&ndash;1.10 g/mL Tuned</div>
+                        <p class="text-[#57606A]">Pure PFC (1.58&ndash;2.10 g/mL) is emulsified with biocompatible lipid/hydrogel micro-suspensions to match soft tissue density and prevent alveolar shear under high G.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                        <div class="font-bold text-[#4A7C59] mb-1">3. Pumped Ventilation + PFOC</div>
+                        <div class="text-lg font-extrabold text-[#1E242B] mb-1">&nu; = 1.0&ndash;8.0 cSt</div>
+                        <p class="text-[#57606A]">Automated high-frequency liquid pumps overcome viscous work of breathing, augmented by 2.7 g/kg AF0144 IV perflubron emulsion and ML228 HIF-1&alpha; protection.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                        <div class="font-bold text-[#1E242B] mb-1">4. Post-Landing Gas Weaning</div>
+                        <div class="text-lg font-extrabold text-[#1E242B] mb-1">10&ndash;15 mL/kg PLV</div>
+                        <p class="text-[#57606A]">Transitions smoothly from Total Liquid Ventilation to Partial Liquid Ventilation (1&ndash;2 mL/kg/h redosing) and perfluorohexane vapor/aerosol weaning.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="upems" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">06 &middot; All-Terrain Extravehicular Mobility Suit</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Universal Planetary Extravehicular Mobility Suit (UPEMS)</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Gas-pressurized spacesuits immobilize astronauts under high gravity and fail in hyperbaric corrosive atmospheres. The UPEMS integrates three nested layers: (1) an inner Shape Memory Alloy (SMA) Mechanical Counterpressure (MCP) Bio-Suit applying &ge;0.17 bar (2.5 psi) direct skin tension with zero-effluent microfluidic cooling; (2) a middle 27-segment toroidal fluidic anti-G system that counteracts vertical blood pooling; and (3) a modular Rhenium-Tantalum (Re-Ta) nickel superalloy exoskeleton with a personal HTS dipole shield for Venusian and Jovian extremes.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm space-y-5">
+                    <h3 class="font-bold text-base text-[#1E242B]">27-Segment Anti-G Hydrostatic Simulator</h3>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-[#57606A]">Local Planetary / Maneuver Gravity (G)</span>
+                            <span class="text-[#1D5B79] math-pill" id="suit-g-readout">1.00 G (Earth / Venus)</span>
+                        </div>
+                        <input type="range" id="suit-g-slider" min="0.16" max="9.0" step="0.01" value="1.0" class="w-full cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-[#57606A] mt-1">
+                            <span>0.16 G (Moon)</span>
+                            <span>1.0 G</span>
+                            <span>4.5 G</span>
+                            <span>9.0 G (Hyper-G)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="suit-sector-select" class="block text-xs font-semibold text-[#57606A] mb-1.5">Anatomical Toroidal Sector Location</label>
+                        <select id="suit-sector-select" class="w-full rounded-lg border border-[#E5DFD6] bg-[#FAF8F5] px-3 py-2 text-xs sm:text-sm font-medium text-[#1E242B] focus:outline-none focus:border-[#1D5B79]">
+                            <option value="0.00">Sector 1: Helmet &amp; Heart/Neck Reference V0 (32.0 in / 0.00 ft depth)</option>
+                            <option value="1.00">Sector 10: Lower Torso / Abdomen (20.0 in / 1.00 ft depth)</option>
+                            <option value="2.00">Sector 20: Mid-Calf Lower Limb (8.0 in / 2.00 ft depth)</option>
+                            <option value="2.67" selected>Sector 27: Ankle &amp; Heel Base (0.0 in / 2.67 ft depth)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-[#FAF8F5] rounded-xl p-4 border border-[#E5DFD6]">
+                        <div class="text-xs font-semibold text-[#57606A]">Regulated Toroidal Sector Pressure (P<sub>s</sub>)</div>
+                        <div class="text-3xl font-extrabold text-[#1D5B79] mt-1" id="suit-ps-val">17.27 psi</div>
+                        <div class="text-xs text-[#57606A] mt-1" id="suit-delta-val">+1.27 psi hydrostatic offset above 16.00 psi helmet pressure</div>
+                        <div class="math-pill text-[11px] text-[#57606A] mt-2 pt-2 border-t border-[#E5DFD6]">
+                            P_s = P_r + S_g &middot; V &middot; G &nbsp;(S_g = 0.476 psi/ft/G)
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-[#1E242B]">Inspect Nested UPEMS Suit Layers:</div>
+                        <div class="grid grid-cols-3 gap-1.5" id="suit-layer-tabs">
+                            <button data-layer="inner" class="suit-layer-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-[#1D5B79] text-white transition">1. SMA-MCP</button>
+                            <button data-layer="middle" class="suit-layer-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition">2. 27-Toroid</button>
+                            <button data-layer="outer" class="suit-layer-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition">3. Re-Ta Shell</button>
+                        </div>
+                        <div id="suit-layer-desc" class="p-3.5 rounded-xl bg-[#F3EFEA] text-xs text-[#57606A] leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                    <h3 class="font-bold text-base text-[#1E242B] mb-1">Hydrostatic Counterpressure Gradients Across Body Depth</h3>
+                    <p class="text-xs text-[#57606A] mb-3">Sector pressure curves from heart/neck reference V<sub>0</sub> (0 ft) to heel base (2.67 ft) at +1.0 G, +4.5 G, and +9.0 G</p>
+                    <div class="chart-container">
+                        <canvas id="suitPressureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="synthesis" class="scroll-mt-20 pt-4 border-t border-[#E5DFD6]">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1D5B79]">07 &middot; System Verification &amp; Scholarly Governance</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-[#1E242B] mt-1">Master Subsystem Verification Matrix, Declarations &amp; References</h2>
+                <p class="text-sm sm:text-base text-[#57606A] mt-2 max-w-4xl leading-relaxed">
+                    Explore the complete quantitative engineering specifications, governing physical laws, planetary protection declarations, translational biomedical ethics, indexing keywords, and peer-reviewed references supporting the Samuelson-G Universal Planetary Exploration Architecture.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="font-bold text-base text-[#1E242B]">Master Subsystem Specification Matrix</h3>
+                    <div class="flex flex-wrap gap-1.5" id="matrix-filters">
+                        <button data-filter="all" class="matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#1D5B79] text-white">All Subsystems</button>
+                        <button data-filter="transit" class="matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#F3EFEA] text-[#1E242B]">Propulsion &amp; Shielding</button>
+                        <button data-filter="edl" class="matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#F3EFEA] text-[#1E242B]">EDL &amp; Navigation</button>
+                        <button data-filter="human" class="matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#F3EFEA] text-[#1E242B]">Physiology &amp; UPEMS Suit</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-[#E5DFD6] bg-[#FAF8F5] text-[#57606A]">
+                                <th class="py-3 px-3 font-semibold">Architectural Domain</th>
+                                <th class="py-3 px-3 font-semibold">Primary Subsystem</th>
+                                <th class="py-3 px-3 font-semibold">Design Specification</th>
+                                <th class="py-3 px-3 font-semibold">Governing Law / Equation</th>
+                                <th class="py-3 px-3 font-semibold">Validated Metric</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-matrix-body" class="divide-y divide-[#E5DFD6]"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#E5DFD6] p-6 shadow-sm">
+                <div class="flex flex-wrap gap-2 border-b border-[#E5DFD6] pb-4 mb-5" id="doc-tabs">
+                    <button data-doctab="declarations" class="doc-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1D5B79] text-white transition">Formal Declarations</button>
+                    <button data-doctab="keywords" class="doc-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition">Indexing Keywords (20)</button>
+                    <button data-doctab="references" class="doc-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition">References (21)</button>
+                </div>
+
+                <div id="doctab-declarations" class="doc-tab-panel space-y-4 text-xs sm:text-sm text-[#57606A] leading-relaxed">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <h4 class="font-bold text-[#1E242B] mb-1.5">1. Author Information &amp; Contributions</h4>
+                            <p><strong class="text-[#1E242B]">Author: SAMUELSON G.</strong> Conceived the Samuelson-G Universal Planetary Exploration Architecture (SG-UPEA), formulated the multi-physics systems integration framework across MHD aerocapture, HTS magnetic radiation shielding, compliant tensegrity landing structures, quantum-inertial navigation, perfluorocarbon liquid ventilation physiology, and SMA-MCP spacesuit design, and authored the complete manuscript.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <h4 class="font-bold text-[#1E242B] mb-1.5">2. Planetary Protection &amp; Astrobiological Containment</h4>
+                            <p>The closed-loop ECLSS recycles 100% of mixed organic wastes internally, while the UPEMS sealed microfluidic thermal loop prevents water, salts, and biological proteins from venting onto sensitive planetary surfaces. Hypersonic 17,000 K MHD bow-shock plasmas and 650 &deg;C Re-Ta superalloy hull exposures sterilize exterior airframe surfaces against forward bioburden transfer.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <h4 class="font-bold text-[#1E242B] mb-1.5">3. Translational Biomedical Readiness &amp; Safeguards</h4>
+                            <p>Grounded in NASA bed-rest/immersion compendia and 32 preclinical animal plus 23 human clinical PFC studies (13 RCTs). Human-rating above 15&ndash;24 G mandates automated high-frequency mechanical liquid pumping paired with density-tuned PFC emulsions (1.05&ndash;1.10 g/mL) and 27-segment hydrostatic regulation to prevent High Pressure Nervous Syndrome (HPNS) and alveolar-capillary shear.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                            <h4 class="font-bold text-[#1E242B] mb-1.5">4. Data Availability &amp; Competing Interests</h4>
+                            <p>Simulation baselines derive from peer-reviewed CFDWARP/two-temperature Navier-Stokes solvers, FLUKA/HZETRN/GEANT4 Monte Carlo radiation transport codes, NASA Tensegrity Robotics Toolkit (NTRT) physics models, and NASA GEER supercritical CO<sub>2</sub> evaluations. Author SAMUELSON G declares no competing financial or commercial interests.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doctab-keywords" class="doc-tab-panel hidden">
+                    <p class="text-xs text-[#57606A] mb-3">Standard peer-reviewed journal indexing descriptors for the SG-UPEA manuscript:</p>
+                    <div class="flex flex-wrap gap-2" id="keywords-container"></div>
+                </div>
+
+                <div id="doctab-references" class="doc-tab-panel hidden">
+                    <div class="mb-3">
+                        <input type="text" id="ref-search-input" placeholder="Filter references by author, topic, or journal (e.g., MHD, Tensegrity, Perfluorocarbon, HTS)..." class="w-full sm:w-96 rounded-lg border border-[#E5DFD6] bg-[#FAF8F5] px-3 py-2 text-xs sm:text-sm text-[#1E242B] focus:outline-none focus:border-[#1D5B79]">
+                    </div>
+                    <ol id="references-list" class="space-y-2 text-xs sm:text-sm text-[#57606A] list-decimal list-inside"></ol>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-[#E5DFD6] bg-[#F3EFEA] py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#57606A]">
+            <div>
+                <strong class="text-[#1E242B]">Samuelson-G Universal Planetary Exploration Architecture (SG-UPEA)</strong> &middot; Authored by <strong class="text-[#1E242B]">SAMUELSON G</strong>
+            </div>
+            <div>
+                Interactive Multi-Physics Research Explorer &middot; Built with HTML5 Canvas &amp; Chart.js
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const planetaryRegimes = {
+            all: {
+                title: "Omni-Environment Overview: Five Planetary Regimes Unified",
+                badge: "ALL TARGETS",
+                velocity: "0 km/s (Ballistic) to 33.0 km/s (Hyperbolic)",
+                atmosphere: "Hard Vacuum, Thin CO2, Dense Cryo N2/CH4, Supercritical CO2, H2/He/CH4",
+                bottlenecks: "Absence of drag, hypersonic dissociation (17,000 K), supercritical corrosion, >24 G lung compression, and spacesuit joint locking.",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "Direct Fusion Drive (Isp >= 2e4 s) + 21.89 T*m 6-coil HTS solenoid cutting IMLEO launches by 76.5%." },
+                    { label: "Entry & TPS", text: "0.5-1.0 T multipolar MHD bow-shock expansion (-85% Mars heating) + 3D-woven DL-HEEET TPS (>3500 W/cm2)." },
+                    { label: "Landing & Mobility", text: "Corrugated variable-geometry cone + 6-strut, 24-cable tensegrity lattice absorbing 15 m/s impacts." },
+                    { label: "Human & UPEMS Suit", text: "Water immersion + pumped PFC Total Liquid Ventilation (>24-100+ G) + SMA-MCP & Re-Ta superalloy suit." }
+                ]
+            },
+            airless: {
+                title: "Airless & Microgravity Bodies (Moon, Asteroids, Callisto)",
+                badge: "VACUUM & LOW-G",
+                velocity: "Non-atmospheric ballistic retro-descent; low surface gravity",
+                atmosphere: "Hard vacuum; extreme thermal cycling; abrasive regolith dust; unshielded GCR/SPE flux",
+                bottlenecks: "Zero aerodynamic drag, high-outlier optical navigation hazards, and spacesuit puncture or joint fatigue.",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "DFD magnetoplasma retro-propulsion paired with continuous 21.89 T*m HTS GCR/SPE deflection." },
+                    { label: "Entry & TPS", text: "MHD coils dormant; DL-HEEET outer shell acts as micrometeoroid and thermal-cycling barrier." },
+                    { label: "Landing & Mobility", text: "CAI quantum gradiometer (0.01 E) + Flash LiDAR TRN guiding 15 m/s compliant tensegrity touchdown." },
+                    { label: "Human & UPEMS Suit", text: "Lightweight SMA-actuated Mechanical Counterpressure (MCP) Bio-Suit (>= 0.17 bar) with cut-resistant slip liner." }
+                ]
+            },
+            mars: {
+                title: "Tenuous Atmospheres (Mars Human Aerocapture & Surface)",
+                badge: "THIN CO2",
+                velocity: "5.0 to 5.7 km/s entry; 37-43 km capture altitude; 17,500 km apoapsis (< 5 g)",
+                atmosphere: "Low-density CO2-N2; global dust storms; >50% GCR surface penetration",
+                bottlenecks: "Insufficient low-altitude drag, plasma radio blackout, narrow parachute corridors (360-760 Pa), and chronic surface radiation.",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "6-coil HTS array remains active on surface, deflecting >50% of incoming GCR ionizing radiation." },
+                    { label: "Entry & TPS", text: "0.5-1.0 T MHD 'parachute' triggers Hall effect (beta > 1 above 45 km), slashing peak convective heating by 85% (2.59 to 0.40 MW)." },
+                    { label: "Landing & Mobility", text: "Corrugated skirt flares outward; 3 UHF Electra beacons penetrate plasma blackout; tensegrity rover traverses canyons." },
+                    { label: "Human & UPEMS Suit", text: "SMA-MCP Bio-Suit + 27-toroid anti-G regulation compensates for post-transit orthostatic deconditioning." }
+                ]
+            },
+            titan: {
+                title: "Dense Cryogenic Atmospheres (Titan Hydrocarbon Basins)",
+                badge: "CRYO HAZE",
+                velocity: "Mild entry velocity; low planetary gravity well",
+                atmosphere: "Dense N2/CH4 organic haze; cryogenic liquid methane/ethane lakes; rugged water-ice bedrock",
+                bottlenecks: "Visually obscured surface topography, severe convective heat loss in EVA suits, and sluggish actuator kinetics.",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "DFD high-Isp transit cuts outer-planet flight duration; closed-loop ECLSS maintains internal habitat warmth." },
+                    { label: "Entry & TPS", text: "Corrugated variable aeroshell retracts to optimize ballistic coefficient through thick nitrogen atmosphere." },
+                    { label: "Landing & Mobility", text: "Horizon/terminator & radar/LiDAR sensor fusion guides tensegrity lander onto unmapped cryogenic ice bedrock." },
+                    { label: "Human & UPEMS Suit", text: "Aerogel-insulated MCP suit with closed microfluidic thermal loop eliminates external moisture venting and frost." }
+                ]
+            },
+            venus: {
+                title: "Supercritical Greenhouse (Venus Tessera Highlands)",
+                badge: "EXTREME sCO2",
+                velocity: "9.0 to 12.0 km/s entry; Earth-scale gravity well",
+                atmosphere: "460-650 deg C, 9.2-20 MPa supercritical CO2 (sCO2); corrosive sulfuric species",
+                bottlenecks: "Complete CO2 dissociation at 17,000 K shock peak, rapid flow-assisted corrosion, crushing pressure, and jagged Tessera terrain.",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "DFD orbital insertion support and regenerative MHD electrode power harvesting during atmospheric descent." },
+                    { label: "Entry & TPS", text: "DL-HEEET TPS + MHD shock expansion self-absorbs CO fourth-positive VUV radiation; Re-Ta superalloy hull resists sCO2." },
+                    { label: "Landing & Mobility", text: "TANDEM carbon-fabric deployable tensegrity lander saves 1.5 t and rolls across jagged Tessera highlands." },
+                    { label: "Human & UPEMS Suit", text: "Astronaut docks MCP Bio-Suit into modular Re-Ta nickel superalloy exoskeleton with closed-loop refrigeration." }
+                ]
+            },
+            giants: {
+                title: "Hyperbolic Gas & Ice Giants (Neptune & Jupiter System)",
+                badge: "HYPERBOLIC & RAD",
+                velocity: "29.0 to 33.0 km/s inertial aerocapture (cuts Neptune transit from 12 to 8 yrs)",
+                atmosphere: "Deep H2/He/CH4 envelopes; extreme magnetospheric radiation belts; severe deceleration G-loads",
+                bottlenecks: "Heat fluxes >3500 W/cm2, high magnetic Reynolds number (Rem >> 1) field deformation, and fatal G-forces (>24 G).",
+                subsystems: [
+                    { label: "Propulsion & Shield", text: "21.89 T*m HTS shield + rad-hard PQC avionics survive intense Jovian trapped radiation belts." },
+                    { label: "Entry & TPS", text: "Multipolar MHD coils dynamically modulate current to counter Rem field deformation, cutting Neptune heat rate by 38.3% (350 to 216 W/cm2)." },
+                    { label: "Landing & Mobility", text: "Multi-stage atmospheric probe / moon-transfer tensegrity deployment guided by CAI quantum gravimetry." },
+                    { label: "Human & UPEMS Suit", text: "Crew enters water-immersion pod with mechanically pumped density-tuned PFC Total Liquid Ventilation (>24-100+ G)." }
+                ]
+            }
+        };
+
+        const suitLayerInfo = {
+            inner: "<strong>Layer 1 — Voltage-Toggled SMA Mechanical Counterpressure (MCP) Bio-Suit:</strong> Replaces bulky gas bladders with skin-tight elastic weaves laced with Shape Memory Alloy (SMA) fibers and axial capstan tubes. Delivers uniform &ge;0.17&ndash;0.30 bar (2.5 psi) epidermal pressure, full joint mobility, a low-friction slip liner, and a zero-effluent microfluidic sweat/thermal loop.",
+            middle: "<strong>Layer 2 — 27-Segment Toroidal Fluidic Anti-G Counterpressure Matrix:</strong> Surrounds the body from neck to heels in 27 overlapping fluidic sectors. Digital regulators and autonomous fluidic valves adjust sector pressures in real time according to P<sub>s</sub> = P<sub>r</sub> + S<sub>g</sub>&middot;V&middot;G, preventing orthostatic blood pooling during high-G maneuvers or super-Earth EVAs.",
+            outer: "<strong>Layer 3 — Rhenium-Tantalum (Re-Ta) Superalloy Exoskeleton &amp; Personal HTS Shield:</strong> For extreme environments (Venus 460&ndash;650 &deg;C, 20 MPa sCO<sub>2</sub> or Jovian radiation), the MCP suit docks into an articulated Re-Ta nickel superalloy carapace lined with DL-HEEET insulation, active refrigeration, and a CubeSat-scale HTS dipole coil."
+        };
+
+        const masterMatrixData = [
+            { cat: "transit", domain: "Interplanetary Propulsion", sub: "Direct Fusion Drive (DFD)", spec: "Aneutronic magnetoplasma scrape-off layer nozzle", law: "Isp >= 2e4 s; Th/P = 10 N/MW", metric: "8-yr Neptune transit; minimal neutron activation" },
+            { cat: "transit", domain: "Radiation Shielding", sub: "Unconfined 6-Coil HTS Solenoid", spec: "6 coils (1.0 T, 8.0 m dia) + internal cancel coil", law: "BD = -0.64167(IMF) + 28.33; M = 3(IMF) + 12", metric: "15 cSv over 400 d at 21.89 T*m (77.67 t, 2 launches vs 8.5)" },
+            { cat: "edl", domain: "Hypersonic Aerocapture", sub: "Multipolar MHD + DL-HEEET TPS", spec: "70-deg cone (10 m dia), B0 = 0.5-1.0 T at Xm = 0.875 m", law: "F_MHD = Integral(j x B) dV; q_C = eta*dT/dn", metric: "-85% Mars convective heat (2.59 to 0.40 MW); -38.3% Neptune" },
+            { cat: "edl", domain: "Descent & Terminal Landing", sub: "Corrugated Cone + Tensegrity EDLL", spec: "6 struts (1.95 m), 24 actuated cables (15% stretch, 98.5 N)", law: "sigma_cmd = sigma* + F1*dD + F2*dh_dot + F3*dDR", metric: "90% volume drop, 1.5 t saved, absorbs 15 m/s impact & rolls" },
+            { cat: "edl", domain: "Autonomous Navigation", sub: "Optical Clocks + CAI + UHF/LiDAR", spec: "Clocks 4.8e-17 (1s), CAI 0.01 E, 3 UHF Electra beacons", law: "rho_k = ||r_m - r_bk|| + b_k + nu_k", metric: "<100 m orbit convergence; >50% outlier & plasma penetration" },
+            { cat: "human", domain: "High-G Acceleration Pod", sub: "Fluid Immersion + PFC Liquid Breathing", spec: "32-35 C bath + pumped density-tuned perflubron/PFOC", law: "grad(P_ext) = grad(P_int) = rho_eff * a", metric: "Breaks 24 G pulmonary crush limit toward 100-400+ G" },
+            { cat: "human", domain: "Planetary EVA Suit", sub: "SMA-MCP + 27-Toroid + Re-Ta Shell", spec: ">=0.17 bar MCP, 27 fluidic sectors, Re-Ta superalloy", law: "P_s = P_r + S_g * V * G (S_g = 0.476 psi/ft/G)", metric: "Full vacuum mobility, +9 G orthostatic aid, 650 C sCO2 immunity" }
+        ];
+
+        const keywordsList = [
+            "Entry, descent, landing, and locomotion (EDLL)",
+            "Magnetohydrodynamic (MHD) flow control",
+            "Dual-Layer Heatshield (DL-HEEET)",
+            "Variable-geometry planetary entry systems",
+            "Direct Fusion Drive (DFD)",
+            "Active magnetic radiation shielding",
+            "High-temperature superconducting (HTS) magnets",
+            "Galactic cosmic radiation (GCR)",
+            "Tensegrity robotics (SUPERball / TANDEM)",
+            "Rhenium-tantalum (Re-Ta) nickel superalloys",
+            "Supercritical carbon dioxide corrosion",
+            "Terrain relative navigation (TRN)",
+            "Cold atom interferometry (CAI) quantum gravimetry",
+            "Post-quantum cryptographic (PQC) avionics",
+            "Mechanical counterpressure (MCP) Bio-Suit",
+            "Shape memory alloys (SMA)",
+            "Segmented fluidic anti-G suit",
+            "Perfluorocarbon (PFC) liquid ventilation",
+            "High-G acceleration tolerance",
+            "Closed-loop ECLSS"
+        ];
+
+        const referencesList = [
+            "Adaptive Entry Guidance for Tianwen-1 and Low Lift-to-Drag Planetary Entry Vehicles, SciOpen / Tsinghua Science and Technology, 2022.",
+            "Schroeder, K. K., A Comprehensive Entry, Descent, Landing, and Locomotion (EDLL) Vehicle for Planetary Exploration (TANDEM / ADEPT), Doctoral Dissertation, Virginia Tech, 2017.",
+            "Zewge, N. S., Bang, H., et al., A Distributionally Robust Fusion Framework for Autonomous Multisensor Spacecraft Navigation during Entry Phase of Mars EDL, Remote Sensing / MDPI, Vol. 15, No. 4, 1139, 2023.",
+            "Mars Entry, Descent, and Landing Spacecraft Design to Trajectory Simulation, AIAA Paper 2021-1159, NASA Langley Research Center, 2021.",
+            "Quadrelli, M. B., Boussalis, D., Davis, G., Kwok, K., and Pellegrino, S., Structural and Control Concepts for Variable Geometry Planetary Entry Systems, AIAA-2009-2100, Caltech / NASA Tech Briefs NPO-47102, 2009.",
+            "Mourikis, A. I., Trawny, N., Roumeliotis, S. I., Johnson, A. E., Ansar, A., and Matthies, L., Vision-Aided Inertial Navigation for Spacecraft Entry, Descent, and Landing, IEEE Transactions on Robotics / MIT ARCLab, 2007.",
+            "Webb, P., and Annis, J. F., Development of a Space Activity Suit, NASA CR-1892, 1971; and Judnick, D. C., Newman, D. J., and Hoffman, J., Modeling and Testing of a Mechanical Counterpressure Bio-Suit, AIAA / NIAC, MIT.",
+            "Extreme Environment Technologies for Future Space Science Missions, NASA Planetary Science Division Technical Report, 2007.",
+            "Magnetohydrodynamic Drag and Electrical Conductivity in Mars and Venus Entry Trajectories, Journal of Spacecraft and Rockets / AIAA, DOI: 10.2514/1.A35945, 2024.",
+            "Tabuchi, K., and Fujino, T., Numerical Study of Plasma Characteristics and Radiative Heating in Mars Entry Flight with Magnetohydrodynamic Flow Control, Journal of Spacecraft and Rockets / AIAA, DOI: 10.2514/1.A35903 & 10.2514/1.A36367, 2024-2025.",
+            "Moses, R. W., Parent, B., Nguyen, et al., Magnetohydrodynamic Drag Force Control and Thermal Protection System (DL-HEEET / PICA) Trade Study for Neptune and Mars Aerocapture, AAS-25-196, NASA NTRS & AIAA 2024-1422, 2024-2025.",
+            "Tan, L., Peng, S., Feng, Y., and Zheng, X., Effect of Induced Magnetic Field on Magnetohydrodynamic Control for High-Velocity Atmospheric Entry, Physics of Fluids, Vol. 37, 076120, DOI: 10.1063/5.0273810, 2025.",
+            "Greenleaf, J. E., Coburn, K. R., et al., Physiological Responses to Prolonged Bed Rest and Fluid Immersion in Man: A Compendium of Research, NASA Technical Memorandum / Technical Publication, 1976-2003.",
+            "Combined Anti-G and Pressure Suit Simulating Fluid Immersion, U.S. Patent US5007893A, 1991.",
+            "Singleterry, R. C., Jr., Bollweg, K., Martin, T., Westover, S., Battiston, R., Burger, W. J., and Meinke, R., A Launch Requirements Trade Study for Active Space Radiation Shielding for Long Duration Human Missions, NASA/TP-2015-218689, 2015; and Sargent, L., & Coverstone, V. L., AIAA 2020-0798, 2020.",
+            "Baseline Values and Assumptions Document (BVAD), Crew and Thermal Systems Division, NASA Johnson Space Center, NASA/TP-20210024855, 2022.",
+            "Liquid Ventilation and Water Immersion for High-G Acceleration Protection, ESA Advanced Concepts Team (ACT); and Guo, X., Wei, J., and Chen, B. B., Perfluorocarbon-Based Artificial Oxygen Carriers in Perioperative and Surgical Care, Frontiers in Medicine, Vol. 13, 1874098, 2026.",
+            "Christensen, L. A. M., Multisensor Data Fusion for Spacecraft Navigation, DTU Space, Technical University of Denmark, 2020; and Clock Frequency Comparison and Cold Atom Interferometry Gradiometry for Deep Space Navigation, 2020-2025.",
+            "Sridharan, K., Corrosion in Supercritical Carbon Dioxide: Materials, Environmental Purity, Surface Treatments, and Flow Issues, University of Wisconsin-Madison / INL & NASA Glenn Extreme Environments Rig (GEER) Re-Ta Superalloy Studies, 2023-2026.",
+            "Cohen, S. A., et al., Direct Fusion Drive (DFD) Magnetoplasma Propulsion for Deep Space Exploration, Journal of the British Interplanetary Society (JBIS), Princeton Plasma Physics Laboratory (PPPL), 2019.",
+            "SunSpiral, V., Sabelhaus, A. P., Bruce, J., Caluwaerts, K., Vespignani, M., Friesen, J. M., and Agogino, A. M., Super Ball Bot (SUPERball v1 & v2) - Structures for Planetary Landing and Exploration, NASA NIAC Phase II Final Report & IEEE ICRA/IROS, NASA Ames DTRL, 2015-2019."
+        ];
+
+        function wrapLabel(str, maxChars = 16) {
+            if (str.length <= maxChars) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(word => {
+                if ((current + ' ' + word).trim().length <= maxChars) {
+                    current = (current + ' ' + word).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = word;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function renderRegime(key) {
+            const data = planetaryRegimes[key];
+            const container = document.getElementById('regime-dynamic-content');
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#E5DFD6]">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#1D5B79]/10 text-[#1D5B79]">${data.badge}</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-[#1E242B] mt-1">${data.title}</h3>
+                    </div>
+                    <div class="text-xs text-[#57606A] bg-[#FAF8F5] px-3 py-2 rounded-lg border border-[#E5DFD6]">
+                        <strong class="text-[#1E242B]">Entry &amp; Gravity Regime:</strong> ${data.velocity}
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 text-xs sm:text-sm">
+                    <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E5DFD6]">
+                        <div class="font-bold text-[#1E242B] mb-1">Atmospheric &amp; Surface Environment</div>
+                        <p class="text-[#57606A]">${data.atmosphere}</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#C86D51]/5 border border-[#C86D51]/25">
+                        <div class="font-bold text-[#C86D51] mb-1">Primary Physical &amp; Physiological Bottlenecks</div>
+                        <p class="text-[#57606A]">${data.bottlenecks}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    ${data.subsystems.map(s => `
+                        <div class="p-4 rounded-xl bg-[#F3EFEA] border border-[#E5DFD6]">
+                            <div class="text-xs font-bold text-[#1D5B79] mb-1">${s.label}</div>
+                            <p class="text-xs text-[#1E242B] leading-relaxed">${s.text}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        document.querySelectorAll('.regime-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.regime-btn').forEach(b => {
+                    b.className = 'regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#1E242B] border border-[#E5DFD6] hover:bg-[#F3EFEA] transition';
+                });
+                btn.className = 'regime-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1D5B79] text-white shadow-sm transition';
+                renderRegime(btn.dataset.regime);
+            });
+        });
+
+        let htsChartInstance = null;
+        function initHtsChart() {
+            const ctx = document.getElementById('htsChart').getContext('2d');
+            const imfPoints = [0, 5, 10, 15, 21.89, 25, 30, 35];
+            const bdTotal = imfPoints.map(x => Number((-0.35 * x + 39.1).toFixed(2)));
+            const bdMag = imfPoints.map(x => Number((-0.64167 * x + 28.33333).toFixed(2)));
+            const imleoMass = imfPoints.map(x => Number((3 * x + 12).toFixed(2)));
+
+            htsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: imfPoints.map(v => v + ' T*m'),
+                    datasets: [
+                        {
+                            label: 'Total Body Dose (cSv)',
+                            data: bdTotal,
+                            borderColor: '#C86D51',
+                            backgroundColor: 'rgba(200, 109, 81, 0.12)',
+                            yAxisID: 'yDose',
+                            tension: 0.25,
+                            fill: false,
+                            pointRadius: imfPoints.map(v => v === 21.89 ? 7 : 4),
+                            pointBackgroundColor: '#C86D51'
+                        },
+                        {
+                            label: 'Magnetic-Only Dose (cSv)',
+                            data: bdMag,
+                            borderColor: '#4A7C59',
+                            backgroundColor: 'rgba(74, 124, 89, 0.12)',
+                            yAxisID: 'yDose',
+                            borderDash: [5, 4],
+                            tension: 0.25,
+                            fill: false,
+                            pointRadius: imfPoints.map(v => v === 21.89 ? 7 : 4),
+                            pointBackgroundColor: '#4A7C59'
+                        },
+                        {
+                            label: 'Total IMLEO Mass (t)',
+                            data: imleoMass,
+                            borderColor: '#1D5B79',
+                            backgroundColor: 'rgba(29, 91, 121, 0.15)',
+                            yAxisID: 'yMass',
+                            tension: 0.15,
+                            fill: true,
+                            pointRadius: imfPoints.map(v => v === 21.89 ? 7 : 4),
+                            pointBackgroundColor: '#1D5B79'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                        tooltip: { enabled: true }
+                    },
+                    scales: {
+                        yDose: {
+                            type: 'linear',
+                            position: 'left',
+                            title: { display: true, text: '400-Day Dose (cSv)', font: { size: 11 } },
+                            min: 0,
+                            max: 45
+                        },
+                        yMass: {
+                            type: 'linear',
+                            position: 'right',
+                            title: { display: true, text: 'IMLEO Mass (Metric Tons)', font: { size: 11 } },
+                            grid: { drawOnChartArea: false },
+                            min: 0,
+                            max: 130
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateHtsReadouts(imf) {
+            const bdTot = (-0.35 * imf + 39.1).toFixed(1);
+            const bdMag = Math.max(0, -0.64167 * imf + 28.33333).toFixed(1);
+            const mass = (3 * imf + 12).toFixed(2);
+            const shieldLaunches = Math.max(0.2, mass / 77.67).toFixed(1);
+            const totalLaunches = (Number(shieldLaunches) + 1.0).toFixed(1);
+            const savings = (((8.5 - Number(totalLaunches)) / 8.5) * 100).toFixed(1);
+
+            document.getElementById('imf-readout').textContent = imf.toFixed(2) + ' T*m';
+            document.getElementById('bd-total-val').textContent = bdTot + ' cSv';
+            document.getElementById('bd-mag-val').textContent = 'Magnetic-only: ' + bdMag + ' cSv';
+            document.getElementById('imleo-mass-val').textContent = mass + ' t';
+            document.getElementById('active-launches-val').textContent = totalLaunches + ' Launches';
+            document.getElementById('launch-savings-val').textContent = (savings >= 0 ? '-' : '+') + Math.abs(savings) + '% Launches';
+        }
+
+        const imfSlider = document.getElementById('imf-slider');
+        imfSlider.addEventListener('input', e => updateHtsReadouts(parseFloat(e.target.value)));
+        document.getElementById('snap-alara-btn').addEventListener('click', () => {
+            imfSlider.value = 21.89;
+            updateHtsReadouts(21.89);
+        });
+
+        let simMode = 'entry';
+        let mhdActive = true;
+        let simPhase = 0;
+
+        function drawEdlCanvas() {
+            const canvas = document.getElementById('edlSimCanvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            if (canvas.width !== parent.clientWidth || canvas.height !== parent.clientHeight) {
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.fillStyle = '#161B22';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 32) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 32) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            simPhase += 0.04;
+
+            if (simMode === 'entry') {
+                const cx = w * 0.54;
+                const cy = h * 0.5;
+                const radius = Math.min(w, h) * 0.25;
+                const standoff = mhdActive ? radius * 0.62 : radius * 0.16;
+
+                for (let i = 0; i < 6; i++) {
+                    const fy = ((i + 0.5) / 6) * h;
+                    const offset = (simPhase * 45 + i * 35) % (w * 0.45);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(20 + offset, fy);
+                    ctx.lineTo(65 + offset, fy);
+                    ctx.stroke();
+                }
+
+                if (mhdActive) {
+                    for (let m = 1; m <= 3; m++) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.42 - m * 0.1})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.arc(cx - radius * 0.25, cy, radius * (0.65 + m * 0.28), Math.PI * 0.58, Math.PI * 1.42);
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+
+                const shockGrad = ctx.createRadialGradient(cx - standoff * 0.4, cy, radius * 0.4, cx - standoff, cy, radius * 1.5);
+                if (mhdActive) {
+                    shockGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+                    shockGrad.addColorStop(0.6, 'rgba(200, 109, 81, 0.28)');
+                    shockGrad.addColorStop(1, 'rgba(200, 109, 81, 0)');
+                } else {
+                    shockGrad.addColorStop(0, 'rgba(239, 68, 68, 0.78)');
+                    shockGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.35)');
+                    shockGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                }
+                ctx.fillStyle = shockGrad;
+                ctx.beginPath();
+                ctx.arc(cx - standoff * 0.2, cy, radius + standoff + 28, Math.PI * 0.55, Math.PI * 1.45);
+                ctx.fill();
+
+                ctx.strokeStyle = mhdActive ? '#38BDF8' : '#F87171';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius + standoff, Math.PI * 0.62, Math.PI * 1.38);
+                ctx.stroke();
+
+                ctx.fillStyle = '#E2E8F0';
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, Math.PI * 0.65, Math.PI * 1.35);
+                ctx.lineTo(cx + radius * 0.85, cy - radius * 0.55);
+                ctx.lineTo(cx + radius * 0.85, cy + radius * 0.55);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#C86D51';
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, Math.PI * 0.68, Math.PI * 1.32);
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#C86D51';
+                ctx.stroke();
+
+                if (mhdActive) {
+                    ctx.strokeStyle = '#4ADE80';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx + radius * 0.4, cy - radius * 0.45);
+                    ctx.lineTo(w - 24, 34);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#4ADE80';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText('UHF TELEMETRY WINDOW OPEN', w - 195, 24);
+                } else {
+                    ctx.fillStyle = '#F87171';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText('PLASMA RADIO BLACKOUT', w - 170, 24);
+                }
+
+                ctx.fillStyle = '#F8FAFC';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(mhdActive ? '70-DEG SPHERE-CONE + 1.0 T MHD COIL' : '70-DEG SPHERE-CONE (MHD DISABLED)', 16, 24);
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('DL-HEEET Forebody + Re-Ta Superalloy Hull', 16, h - 14);
+            } else {
+                const groundY = h * 0.82;
+                ctx.fillStyle = '#292524';
+                ctx.fillRect(0, groundY, w, h - groundY);
+                ctx.strokeStyle = '#78716C';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, groundY);
+                for (let x = 0; x <= w; x += 28) {
+                    ctx.lineTo(x, groundY + Math.sin(x * 0.05) * 4);
+                }
+                ctx.stroke();
+
+                const bounce = Math.abs(Math.sin(simPhase * 0.9)) * 18;
+                const squash = bounce < 3 ? 0.86 : 1.0;
+                const rollX = w * 0.5 + Math.sin(simPhase * 0.45) * 45;
+                const centerY = groundY - 68 * squash - bounce;
+                const r = 64;
+
+                const nodes = [
+                    [rollX - r * 0.85, centerY - r * 0.35 * squash],
+                    [rollX + r * 0.85, centerY - r * 0.35 * squash],
+                    [rollX - r * 0.85, centerY + r * 0.45 * squash],
+                    [rollX + r * 0.85, centerY + r * 0.45 * squash],
+                    [rollX - r * 0.4, centerY - r * 0.88 * squash],
+                    [rollX + r * 0.4, centerY - r * 0.88 * squash],
+                    [rollX - r * 0.4, centerY + r * 0.88 * squash],
+                    [rollX + r * 0.4, centerY + r * 0.88 * squash],
+                    [rollX, centerY - r * 0.5 * squash],
+                    [rollX, centerY + r * 0.5 * squash]
+                ];
+
+                ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+                ctx.lineWidth = 1.4;
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const dist = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+                        if (dist < r * 1.15) {
+                            ctx.beginPath();
+                            ctx.moveTo(nodes[i][0], nodes[i][1]);
+                            ctx.lineTo(nodes[j][0], nodes[j][1]);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                const struts = [[0, 3], [1, 2], [4, 7], [5, 6], [8, 9]];
+                ctx.strokeStyle = '#38BDF8';
+                ctx.lineWidth = 4;
+                struts.forEach(([a, b]) => {
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[a][0], nodes[a][1]);
+                    ctx.lineTo(nodes[b][0], nodes[b][1]);
+                    ctx.stroke();
+                });
+
+                ctx.fillStyle = '#C86D51';
+                ctx.beginPath();
+                ctx.arc(rollX, centerY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#F8FAFC';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#F8FAFC';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('ICOSAHEDRAL TENSEGRITY EDLL (6 STRUTS / 24 CABLES)', 16, 24);
+                ctx.fillStyle = '#4ADE80';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('15 m/s Impact Absorption + CPG Punctuated Rolling Active', 16, h - 14);
+            }
+
+            requestAnimationFrame(drawEdlCanvas);
+        }
+
+        function updateEdlControlStyles() {
+            const entryBtn = document.getElementById('mode-entry-btn');
+            const landBtn = document.getElementById('mode-landing-btn');
+            const mhdBtn = document.getElementById('toggle-mhd-btn');
+
+            if (simMode === 'entry') {
+                entryBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D5B79] text-white transition';
+                landBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition';
+            } else {
+                landBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D5B79] text-white transition';
+                entryBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition';
+            }
+
+            if (mhdActive) {
+                mhdBtn.textContent = 'MHD Field: ON (1.0 T)';
+                mhdBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4A7C59] text-white transition';
+                document.getElementById('sim-standoff-val').textContent = 'Expanded (+165%)';
+                document.getElementById('sim-heat-val').textContent = '0.40 MW (-85%)';
+                document.getElementById('sim-comm-val').textContent = 'Clear Channel Active';
+            } else {
+                mhdBtn.textContent = 'MHD Field: OFF (0 T)';
+                mhdBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C86D51] text-white transition';
+                document.getElementById('sim-standoff-val').textContent = 'Compressed Baseline';
+                document.getElementById('sim-heat-val').textContent = '2.59 MW (Peak Load)';
+                document.getElementById('sim-comm-val').textContent = 'Plasma Blackout';
+            }
+        }
+
+        document.getElementById('mode-entry-btn').addEventListener('click', () => { simMode = 'entry'; updateEdlControlStyles(); });
+        document.getElementById('mode-landing-btn').addEventListener('click', () => { simMode = 'landing'; updateEdlControlStyles(); });
+        document.getElementById('toggle-mhd-btn').addEventListener('click', () => { mhdActive = !mhdActive; updateEdlControlStyles(); });
+
+        function initMhdHeatChart() {
+            const ctx = document.getElementById('mhdHeatChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Mars Peak Convective Power (x0.01 MW)'),
+                        wrapLabel('Neptune Peak Heat Flux (W/cm2)')
+                    ],
+                    datasets: [
+                        {
+                            label: 'Baseline Ballistic Entry',
+                            data: [259, 350],
+                            backgroundColor: '#C86D51',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'MHD Flow-Controlled Entry',
+                            data: [40, 216],
+                            backgroundColor: '#1D5B79',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.dataIndex === 0) {
+                                        return context.dataset.label + ': ' + (context.raw / 100).toFixed(2) + ' MW';
+                                    }
+                                    return context.dataset.label + ': ' + context.raw + ' W/cm2';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Scaled Thermal Load', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function initRecoveryChart() {
+            const ctx = document.getElementById('recoveryChart').getContext('2d');
+            const labels = [
+                'Extracellular & Plasma Vol',
+                'Muscular Strength',
+                'Orthostatic & +Gz Tolerance',
+                'Soleus Muscle Fiber Area',
+                'VO2max Aerobic Capacity',
+                'Systemic Fatigue',
+                'Total Bone Mineral Content',
+                'Immune Cell Reactivity'
+            ].map(l => wrapLabel(l, 22));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Minimum Recovery (Days)',
+                            data: [2, 10, 17, 40, 25, 30, 70, 155],
+                            backgroundColor: '#4A7C59',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Maximum Recovery (Days)',
+                            data: [14, 20, 50, 65, 62, 70, 180, 185],
+                            backgroundColor: '#1D5B79',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, title: { display: true, text: 'Post-Landing Recovery Duration (Days)', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function initGLimitChart() {
+            const ctx = document.getElementById('gLimitChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Air-Breathing Human Limit'),
+                        wrapLabel('External Water Immersion Only'),
+                        wrapLabel('Immersion + PFC Liquid Breathing')
+                    ],
+                    datasets: [{
+                        label: 'Sustained Acceleration Tolerance (G)',
+                        data: [9, 24, 100],
+                        backgroundColor: ['#C86D51', '#1D5B79', '#4A7C59'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    if (ctx.dataIndex === 2) return '100+ G Operational (up to 400+ G structural envelope)';
+                                    return ctx.raw + ' G Physiological Limit';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 115, title: { display: true, text: 'Acceleration Load (G)', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function updateSuitSimulator() {
+            const g = parseFloat(document.getElementById('suit-g-slider').value);
+            const v = parseFloat(document.getElementById('suit-sector-select').value);
+            const pr = 16.0;
+            const sg = 0.476;
+            const ps = pr + sg * v * g;
+            const delta = ps - pr;
+
+            let gDesc = g.toFixed(2) + ' G';
+            if (Math.abs(g - 0.16) < 0.03) gDesc += ' (Lunar Surface)';
+            else if (Math.abs(g - 0.38) < 0.04) gDesc += ' (Mars Surface)';
+            else if (Math.abs(g - 1.0) < 0.04) gDesc += ' (Earth / Venus)';
+            else if (g >= 8.5) gDesc += ' (Hyper-Gravity)';
+
+            document.getElementById('suit-g-readout').textContent = gDesc;
+            document.getElementById('suit-ps-val').textContent = ps.toFixed(2) + ' psi';
+            document.getElementById('suit-delta-val').textContent = '+' + delta.toFixed(2) + ' psi hydrostatic offset above 16.00 psi helmet pressure';
+        }
+
+        document.getElementById('suit-g-slider').addEventListener('input', updateSuitSimulator);
+        document.getElementById('suit-sector-select').addEventListener('change', updateSuitSimulator);
+
+        function renderSuitLayer(layerKey) {
+            document.getElementById('suit-layer-desc').innerHTML = suitLayerInfo[layerKey];
+        }
+
+        document.querySelectorAll('.suit-layer-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.suit-layer-btn').forEach(b => {
+                    b.className = 'suit-layer-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition';
+                });
+                btn.className = 'suit-layer-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-[#1D5B79] text-white transition';
+                renderSuitLayer(btn.dataset.layer);
+            });
+        });
+
+        function initSuitPressureChart() {
+            const ctx = document.getElementById('suitPressureChart').getContext('2d');
+            const depths = ['0.00 ft (V0 Neck)', '1.00 ft (Abdomen)', '2.00 ft (Mid-Calf)', '2.67 ft (Sec 27 Heel)'];
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: depths,
+                    datasets: [
+                        {
+                            label: '+1.0 G Profile (psi)',
+                            data: [16.00, 16.48, 16.95, 17.27],
+                            borderColor: '#4A7C59',
+                            backgroundColor: 'rgba(74, 124, 89, 0.1)',
+                            tension: 0.1,
+                            pointRadius: 5
+                        },
+                        {
+                            label: '+4.5 G Profile (psi)',
+                            data: [16.00, 18.14, 20.28, 21.72],
+                            borderColor: '#1D5B79',
+                            backgroundColor: 'rgba(29, 91, 121, 0.1)',
+                            tension: 0.1,
+                            pointRadius: 5
+                        },
+                        {
+                            label: '+9.0 G Profile (psi)',
+                            data: [16.00, 20.28, 24.57, 27.44],
+                            borderColor: '#C86D51',
+                            backgroundColor: 'rgba(200, 109, 81, 0.1)',
+                            tension: 0.1,
+                            pointRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                    },
+                    scales: {
+                        y: { min: 15, max: 30, title: { display: true, text: 'Regulated Toroidal Pressure (psi)', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function renderMasterMatrix(filterCat = 'all') {
+            const tbody = document.getElementById('master-matrix-body');
+            const filtered = filterCat === 'all' ? masterMatrixData : masterMatrixData.filter(r => r.cat === filterCat);
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-[#FAF8F5] transition">
+                    <td class="py-3 px-3 font-semibold text-[#1E242B]">${r.domain}</td>
+                    <td class="py-3 px-3 font-medium text-[#1D5B79]">${r.sub}</td>
+                    <td class="py-3 px-3 text-[#57606A]">${r.spec}</td>
+                    <td class="py-3 px-3 math-pill text-xs text-[#1E242B]">${r.law}</td>
+                    <td class="py-3 px-3 font-medium text-[#4A7C59]">${r.metric}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.matrix-filter-btn').forEach(b => {
+                    b.className = 'matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#F3EFEA] text-[#1E242B]';
+                });
+                btn.className = 'matrix-filter-btn px-3 py-1 rounded-md text-xs font-semibold bg-[#1D5B79] text-white';
+                renderMasterMatrix(btn.dataset.filter);
+            });
+        });
+
+        function renderKeywords() {
+            const container = document.getElementById('keywords-container');
+            container.innerHTML = keywordsList.map(kw => `
+                <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#1E242B] border border-[#E5DFD6]">${kw}</span>
+            `).join('');
+        }
+
+        function renderReferences(query = '') {
+            const list = document.getElementById('references-list');
+            const q = query.toLowerCase().trim();
+            const filtered = referencesList.filter(ref => ref.toLowerCase().includes(q));
+            list.innerHTML = filtered.map(ref => `
+                <li class="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E5DFD6] leading-relaxed">${ref}</li>
+            `).join('');
+        }
+
+        document.getElementById('ref-search-input').addEventListener('input', e => renderReferences(e.target.value));
+
+        document.querySelectorAll('.doc-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.doc-tab-btn').forEach(b => {
+                    b.className = 'doc-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#F3EFEA] text-[#1E242B] hover:bg-[#E5DFD6] transition';
+                });
+                btn.className = 'doc-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1D5B79] text-white transition';
+                document.querySelectorAll('.doc-tab-panel').forEach(panel => panel.classList.add('hidden'));
+                document.getElementById('doctab-' + btn.dataset.doctab).classList.remove('hidden');
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderRegime('all');
+            initHtsChart();
+            updateHtsReadouts(21.89);
+            drawEdlCanvas();
+            initMhdHeatChart();
+            initRecoveryChart();
+            initGLimitChart();
+            updateSuitSimulator();
+            renderSuitLayer('inner');
+            initSuitPressureChart();
+            renderMasterMatrix('all');
+            renderKeywords();
+            renderReferences();
+        });
+    </script>
+</body>
+</html>
